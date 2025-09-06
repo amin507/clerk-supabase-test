@@ -6,15 +6,19 @@ import { supabase } from "@/lib/supabase";
 export default async function Home() {
   const user = await currentUser();
 
-  // Kalau sudah login → langsung ke dashboard
   if (user) {
-
-    await supabase.from("profiles").upsert({
+    const { error } = await supabase.from("profiles").upsert({
       id: user.id,
       email: user.emailAddresses[0]?.emailAddress ?? "",
       first_name: user.firstName ?? "",
       last_name: user.lastName ?? "",
     });
+
+    if (error) {
+      console.error("SUPABASE UPSERT ERROR:", error); // 👈 kalau gagal insert
+    } else {
+      console.log("SUPABASE UPSERT SUCCESS");
+    }
 
     redirect("/dashboard");
   }
